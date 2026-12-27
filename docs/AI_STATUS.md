@@ -1,3 +1,13 @@
+### 2026-12-27 — October flasher, receive and status-screen work merged with current main
+- **Owner:** Claude (requested by maintainer)
+- **Status:** review requested on `claude/project-thread-rw62yq`, which contains `claude/zen-cerf-x5xdd9` (83c8894), `main` (e61d703) and `fix/native-route-link` (PR #31, needed for the native tests to link).
+- **Merge decisions:** `main`'s inert defaults win: `ML_RADIO_PINMAP_VERIFIED=0`, `ML_RADIO_RX_ENABLED=0`, no active pin or RF values. The October entries below that describe those values as `platformio.ini` defaults are superseded. The DIO1 receive fix, required `ML_RADIO_TCXO_VOLTAGE` and `main`'s explicit DIO2 RF-switch call are all kept. The GPIO38 RX-enable line is now opt-in through `ML_RADIO_ANT_SW`.
+- **Validation:** all six native suites built directly with g++ and Unity, 64/64 (PlatformIO's registry was unreachable from the session); host tests 75/75; web tests 12/12; `missionlink_radio.cpp` with receive enabled type-checks against RadioLib 7.1.2 headers using stub Arduino headers. ESP32-S3 build: see PR CI.
+- **Not validated:** anything on hardware. In the default build the receive fix is compiled out, so CI does not exercise it.
+- **Next:** maintainer: flash a spare board, check the 72x40 screen, and settle the GPIO38 question from the schematic before any receive test.
+
+---
+
 ### 2026-11-19 — RF enablement readiness hardening
 - **Owner:** ChatGPT
 - **Status:** implemented on `feat/rf-enable-readiness`; CI and hardware validation must be checked separately.
