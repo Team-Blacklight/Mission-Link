@@ -1,3 +1,37 @@
+### 2026-11-19 — RF enablement readiness hardening
+- **Owner:** ChatGPT
+- **Status:** implemented on `feat/rf-enable-readiness`; CI and hardware validation must be checked separately.
+- **Changed paths:** `platformio.ini`, `docs/RF_ENABLEMENT_READINESS.md`, `docs/RADIO_BRINGUP.md`.
+- **Implemented:** default PlatformIO build now sets `ML_RADIO_PINMAP_VERIFIED=0` and `ML_RADIO_RX_ENABLED=0`, removing unverified GPIO and RF configuration values from the default environment. `ML_RF_ENABLED` remains zero in `include/missionlink_config.h`. Added explicit hardware, Canadian compliance, cryptographic, adapter, and mesh-forwarding readiness gates.
+- **Reason:** previous default flags marked the pin map verified and enabled the receive path, even though transmission was blocked. This did not match the documented fully-disabled default.
+- **Validation:** source-level review only; CI has not yet been confirmed. No physical hardware or over-the-air test performed.
+- **Blockers:** exact board/module revisions and official pinout evidence; applicable ISED Canada authorization/configuration review; authenticated encryption, nonce uniqueness, replay protection, key lifecycle, and relay-compatible authentication.
+- **Safety:** RF remains disabled. This change does not enable receive or transmit and does not claim regulatory or hardware validation.
+
+---
+
+### 2026-11-19 — Authenticated outage-report ingestion contract
+- **Owner:** ChatGPT
+- **Status:** contract and schema committed on `feat/status-report-ingestion-contract`; draft PR to follow. No backend deployment target selected.
+- **Commits:** [contract](https://github.com/Team-Blacklight/Mission-Link/commit/6de2b6ee0c231b7ae623853f2da72cdf3cf98d89), [JSON Schema](https://github.com/Team-Blacklight/Mission-Link/commit/84650da36b1e683fb34ee6e9ff67ae6fb9cc1534).
+- **Changed paths:** `docs/STATUS_REPORT_INGESTION.md`, `docs/status-report.schema.json`.
+- **Implemented:** deployment-neutral signed report envelope contract (HMAC-SHA256 over exact body plus timestamp/nonce), durable replay prevention requirements, reporter authorization, server-side dependency correlation, quorum and expiry rules, privacy constraints, response codes, and a bounded version-1 report JSON Schema.
+- **Validation:** source-level review only; no automated schema validator or backend tests run. No live service or status feed is deployed.
+- **Limits:** no secrets, keys, report endpoint, storage engine, firmware reporter, or RF behavior added. Public tracker remains unknown until a real authenticated aggregator publishes fresh data. RF transmission remains disabled.
+- **Next:** choose hosting/runtime and durable database, then implement the ingestion API and aggregator against this contract.
+
+---
+
+### 2026-10-16 — Reusable local contact resolver
+- **Owner:** ChatGPT
+- **Status:** implementation committed on `feat/contact-resolver-interface`; pull-request CI not yet confirmed.
+- **Changed paths:** `host/missionlink_contact_resolver.py`, `host/tests/test_missionlink_contact_resolver.py`, `docs/CONTACT_RESOLVER.md`.
+- **Implemented:** read-only resolver facade over the contact book; exact Mesh Number lookup; case-insensitive exact label lookup; explicit matched/not-found/ambiguous results; deterministic substring search; validated file loading. Duplicate labels never silently select an arbitrary node.
+- **Validation:** added seven unit tests for exact number, label matching, missing results, duplicate-label ambiguity, stable search, invalid queries, and file loading. CI for this branch has not yet been observed. No physical hardware or RF behavior tested.
+- **Limits:** lookup only; no node discovery, trust verification, service authorization, or message delivery. RF remains disabled.
+- **Next:** open PR and verify the complete host suite plus ESP32-S3 build in GitHub Actions.
+
+---
 ### 2026-10-14 — Radio check against maker100 lora-p2p + 72×40 ML Kit screen
 - **Owner:** Claude (requested by maintainer)
 - **Status:** pushed to branch `claude/zen-cerf-x5xdd9`; ChatGPT review requested, because `src/missionlink_radio.cpp` is in ChatGPT's area.
@@ -36,6 +70,8 @@
     - (c) unmodified validator: flasher refuses the chip and the flash stays erased.
 - **Not validated / limits:** QEMU's ESP32-S3 ROM can't do UART download (it panics on sync; Python esptool fails too), so runs (a)/(b) used the emulated **classic ESP32** with the S3 chip checks relaxed for that test only. Not tested: real XIAO hardware, USB-JTAG reset/re-enumeration, the real Web Serial implementation, booting the flashed app, and anything RF.
 - **Next:** maintainer: flash a spare XIAO from the deployed page and share the log plus serial output after RESET. ChatGPT: review the connect change in `web/flasher.js`. Optionally, a manifest with version/commit/SHA-256 for `web/firmware/` would let the page show which build it installs and detect a mixed deploy.
+
+---
 
 ### 2026-10-15 — Add hardware-independent mOS storage guards
 - **Owner:** ChatGPT
@@ -286,3 +322,14 @@ Add newest entries at the top. Link to the commit, PR, or issue whenever possibl
 - **Risks / compatibility:**
 - **Next action:**
 ```
+
+
+### 2026-10-14 — Ubuntu/Linux USB serial client
+- **Owner:** ChatGPT, requested by maintainer.
+- **Status:** implementation committed to branch `feat/ubuntu-linux-serial-client`; pull request to follow. Automated tests have been authored but have not yet been run in this tool session.
+- **Commits:** [CLI client](https://github.com/Innygr/Mission-Link/commit/f6e0d4849eebea0fcb12b44ab4b7b44bee0e51b6), [CLI protocol tests](https://github.com/Innygr/Mission-Link/commit/c19b17af1c66b46451622b8a9128dea5e46bde98), [Ubuntu guide](https://github.com/Innygr/Mission-Link/commit/255d2d883c1929b83d30673f5bd39d3393f2a50e).
+- **Changed paths:** `host/missionlink_linux.py`, `host/tests/test_missionlink_linux.py`, `docs/UBUNTU_LINUX_CLIENT.md`.
+- **Implemented:** Python CLI over the existing newline-delimited USB serial/JSON interface for status, preset listing/selection, and monitoring emitted JSON lines. Adds bounded response parsing, a command allowlist, pySerial optional dependency handling, fake-serial unit tests, and Ubuntu setup instructions.
+- **Limitations:** this is not yet a live LoRa chat client, LAN gateway API, or background daemon. Firmware still rejects messaging as not ready; the monitor only sees events actually emitted by firmware. Preset selection is RAM-only. No hardware or over-the-air test was performed.
+- **Safety:** no RF settings changed; no transmit command is exposed by this CLI.
+- **Next:** run Python unit tests and CI, then design a versioned authenticated gateway API and real host-to-node message events once the firmware's secured message path is ready.

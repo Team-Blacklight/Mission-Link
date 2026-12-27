@@ -1,6 +1,7 @@
 #include "missionlink_radio.h"
 #include "missionlink_config.h"
 #include "missionlink_packet.h"
+#include "missionlink_board_xiao_esp32s3_wio_sx1262_b2b.h"
 
 #ifndef ML_RADIO_PINMAP_VERIFIED
 #define ML_RADIO_PINMAP_VERIFIED 0
@@ -8,10 +9,6 @@
 #ifndef ML_RADIO_RX_ENABLED
 #define ML_RADIO_RX_ENABLED 0
 #endif
-#ifndef ML_RADIO_ANT_SW
-#define ML_RADIO_ANT_SW 38
-#endif
-
 #if ML_RADIO_PINMAP_VERIFIED
 #include <Arduino.h>
 #include <SPI.h>
@@ -97,11 +94,12 @@ bool MissionLinkRadio::beginReceive() {
   return false;
 #else
   if (!initialized_) {
-    // Wio-SX1262 RF path: DIO2 drives the antenna switch (RadioLib's begin() enables
-    // that by default) and ML_RADIO_ANT_SW is an RX-enable line. RadioLib holds it high
-    // while receiving and low otherwise, matching Meshtastic's seeed_xiao_s3 variant
-    // (SX126X_RXEN 38, SX126X_TXEN NC).
+#ifdef ML_RADIO_ANT_SW
+    // Optional RX-enable GPIO, for boards whose schematic requires one. RadioLib holds
+    // it high while receiving and low otherwise. Leave ML_RADIO_ANT_SW undefined when
+    // DIO2 alone drives the RF switch.
     radio.setRfSwitchPins(ML_RADIO_ANT_SW, RADIOLIB_NC);
+#endif
     SPI.begin(ML_RADIO_SCK, ML_RADIO_MISO, ML_RADIO_MOSI, ML_RADIO_CS);
     const int16_t rc = radio.begin(ML_RADIO_FREQ_MHZ, ML_RADIO_BANDWIDTH_KHZ,
                                    ML_RADIO_SPREADING_FACTOR, ML_RADIO_CODING_RATE,
@@ -113,6 +111,9 @@ bool MissionLinkRadio::beginReceive() {
       receiving_ = false;
       return false;
     }
+    // The supplied B2B reference sketch configures the SX1262 DIO2 as its
+    // RF switch. Keep this inside the verified-pinmap-only initialization path.
+    radio.setDio2AsRfSwitch(true);
     radio.setPacketReceivedAction(onPacketReceived);
     initialized_ = true;
   }
