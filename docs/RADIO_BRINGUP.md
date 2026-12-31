@@ -22,6 +22,12 @@ The reference sketch uses `radio.setDio2AsRfSwitch(true)`; the guarded adapter n
 
 The sketch's 915 MHz frequency, 125 kHz bandwidth, SF9, coding rate 7, 22 dBm output power, and sync word are not adopted. In particular, do not assume US-oriented settings are authorized or appropriate in Canada. The sketch's printable-ASCII Vigenère-style seed cipher is obfuscation, not authenticated encryption, and must not be used for Mission Link traffic.
 
+### Adapter settings to confirm with the pin map
+
+- `ML_RADIO_TCXO_VOLTAGE` is required once `ML_RADIO_PINMAP_VERIFIED=1`; the build stops without it. The candidate value is 1.8 V (Meshtastic's `seeed_xiao_s3` variant and the maker100 lora-p2p v015 sketch).
+- `ML_RADIO_ANT_SW` is optional. Define it only if the exact schematic shows a separate RX-enable GPIO. Meshtastic's variant uses GPIO 38 for this; the supplied reference sketch relies on DIO2 alone. This difference is unresolved.
+- The adapter detects received packets from the DIO1 interrupt, so a wrong DIO1 assignment looks like "no packets received".
+
 ## Gate 0 — identify the exact hardware
 
 - [ ] Record the exact XIAO ESP32-S3 board revision.

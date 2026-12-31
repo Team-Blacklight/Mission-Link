@@ -12,9 +12,9 @@ This document is the shared working agreement for contributors using ChatGPT, Cl
 
 ## Task ownership
 
+The current owners and open tasks are listed in [AGENTS.md](../AGENTS.md#who-owns-what). Change them there, so there is only one list.
+
 - **Human maintainer:** priorities, acceptance criteria, device-specific facts, final approval, and any decision to enable RF.
-- **Claude:** currently owns the web flasher work in `web/flasher.html`, `web/flasher.js`, and `web/flasher.css`, unless the maintainer explicitly reassigns it.
-- **ChatGPT:** may work on firmware, radio adapter, mesh routing, protocol documentation, tests, and cross-project review. Check current status first and avoid files another contributor is actively changing.
 - **Any contributor:** may review another contributor's work, but should avoid concurrent edits to the same paths. Ask the maintainer to resolve unclear ownership.
 
 These are starting assignments, not proof that a contributor has current access or has performed work. Confirm the latest branch/PR before acting.
@@ -45,7 +45,7 @@ During work:
 - Prefer small, reviewable changes and descriptive commits.
 - Keep independent work on separate branches where possible.
 - Do not push unrelated cleanup into another contributor's task.
-- Do not edit the flasher paths while Claude owns them unless the maintainer agrees.
+- Do not edit paths the other assistant owns unless the maintainer agrees.
 - Never commit secrets, build credentials, Wi-Fi passwords, API keys, or private signing material.
 
 When handing off, use this format:
